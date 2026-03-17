@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "flasher"
+version = "1.0.0"
+description = "GUI tool to flash ISO images to USB drives using dd"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+flasher = "flasher.gui:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
