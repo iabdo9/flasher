@@ -1,0 +1,64 @@
+name: Build Executable
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          sudo apt-get install -y python3-tk
+
+      - name: Build executable
+        run: |
+          pyinstaller flasher.spec --distpath dist --workpath build --noconfirm
+
+      - name: Verify binary
+        run: |
+          file dist/flasher
+          ls -lh dist/flasher
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flasher-linux-x86_64
+          path: dist/flasher
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/flasher
+          name: "Flasher ${{ github.ref_name }}"
+          body: |
+            ## Flasher ${{ github.ref_name }}
+
+            ### Download
+            - **`flasher`** — standalone Linux x86-64 executable (no Python required)
+
+            ### Usage
+            ```bash
+            chmod +x flasher
+            ./flasher
+            ```
+            > Requires `dd`, `lsblk`, and `sudo` on the target machine.
